@@ -1,0 +1,150 @@
+[gd_scene load_steps=8 format=3 uid="uid://yt668srkp1t3"]
+
+[ext_resource type="Script" uid="uid://du88i7ll0v4mx" path="res://Scripts/mainAI.gd" id="1_idj7w"]
+[ext_resource type="Script" uid="uid://m7fum0i73d6t" path="res://Scripts/PlayerVersion/ui.gd" id="4_rgh2o"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_rgh2o"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_pbw6q"]
+sky_material = SubResource("ProceduralSkyMaterial_rgh2o")
+
+[sub_resource type="Environment" id="Environment_v1gob"]
+background_mode = 2
+sky = SubResource("Sky_pbw6q")
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_jw32o"]
+size = Vector3(30, 1, 30)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_50glp"]
+size = Vector3(30, 1, 30)
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_idj7w")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_v1gob")
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("BoxMesh_jw32o")
+skeleton = NodePath("../..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("BoxShape3D_50glp")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.79800487, 0.60265106, 0, -0.60265106, 0.79800487, 0, 14.616465, 19.904043)
+
+[node name="Bots" type="Node3D" parent="."]
+
+[node name="UI" type="CanvasLayer" parent="."]
+script = ExtResource("4_rgh2o")
+
+[node name="StartButton" type="Button" parent="UI"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -4.0
+offset_top = -4.0
+offset_right = 4.0
+offset_bottom = 4.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "BlaBlaBla"
+
+[node name="GameTimer" type="Label" parent="UI"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -20.0
+offset_right = 20.0
+offset_bottom = 23.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 100
+text = "30"
+
+[node name="Timer" type="Timer" parent="UI/GameTimer"]
+wait_time = 30.0
+one_shot = true
+
+[node name="Score" type="Label" parent="UI"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -85.5
+offset_top = -137.0
+offset_right = 85.5
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 100
+text = "0"
+horizontal_alignment = 1
+
+[node name="BotCount" type="Label" parent="UI"]
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -68.5
+offset_right = 171.0
+offset_bottom = 68.5
+grow_vertical = 2
+theme_override_font_sizes/font_size = 100
+text = "0"
+horizontal_alignment = 1
+
+[node name="RewardVis" type="Node" parent="UI"]
+
+[node name="Total" type="Label" parent="UI/RewardVis"]
+visible = false
+offset_left = 4.0
+offset_top = 259.0
+offset_right = 212.0
+offset_bottom = 328.0
+theme_override_font_sizes/font_size = 60
+text = "Total"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Reward" type="Label" parent="UI/RewardVis"]
+visible = false
+offset_left = 4.0
+offset_top = 349.0
+offset_right = 253.0
+offset_bottom = 432.0
+theme_override_font_sizes/font_size = 40
+text = "+0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Punishment" type="Label" parent="UI/RewardVis"]
+visible = false
+offset_left = 4.0
+offset_top = 404.0
+offset_right = 253.0
+offset_bottom = 487.0
+theme_override_font_sizes/font_size = 40
+text = "-0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stuff" type="Node3D" parent="."]
+
+[node name="Goals" type="Node3D" parent="Stuff"]
+
+[node name="Timers" type="Node3D" parent="Stuff"]
+
+[node name="GameTimer" type="Timer" parent="Stuff/Timers"]
+one_shot = true
+
+[connection signal="button_up" from="UI/StartButton" to="UI" method="_on_start_button_button_up"]
+[connection signal="timeout" from="UI/GameTimer/Timer" to="UI" method="_on_game_over"]
+[connection signal="timeout" from="Stuff/Timers/GameTimer" to="." method="_on_game_timer_timeout"]

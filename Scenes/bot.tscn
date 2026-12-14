@@ -1,0 +1,65 @@
+[gd_scene load_steps=6 format=3 uid="uid://bb4cxe15whdum"]
+
+[ext_resource type="Script" uid="uid://cngj7r2l54dbx" path="res://Scripts/bot.gd" id="1_ccb4n"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_vy5pj"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bmxlf"]
+albedo_color = Color(3.872178, 3.872178, 3.872178, 1)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_4kpch"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_rgh2o"]
+radius = 1.0
+
+[node name="Bot" type="CharacterBody3D"]
+collision_layer = 2
+script = ExtResource("1_ccb4n")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_vy5pj")
+surface_material_override/0 = SubResource("StandardMaterial3D_bmxlf")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_4kpch")
+
+[node name="Hitbox" type="Area3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitbox"]
+shape = SubResource("SphereShape3D_rgh2o")
+
+[node name="Text" type="Node3D" parent="."]
+
+[node name="Score" type="Label3D" parent="Text"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+pixel_size = 0.01
+billboard = 1
+text = "1"
+font_size = 150
+outline_size = 24
+
+[node name="Reward" type="Label3D" parent="Text"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+pixel_size = 0.01
+billboard = 1
+text = "100"
+font_size = 50
+outline_size = 24
+
+[node name="Punishment" type="Label3D" parent="Text"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+pixel_size = 0.01
+billboard = 1
+text = "-100"
+font_size = 50
+outline_size = 24
+
+[node name="TotalReward" type="Label3D" parent="Text"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+pixel_size = 0.01
+billboard = 1
+text = "0"
+font_size = 100
+outline_size = 24
+
+[connection signal="area_entered" from="Hitbox" to="." method="_on_hitbox_area_entered"]

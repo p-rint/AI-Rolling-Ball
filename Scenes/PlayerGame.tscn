@@ -1,0 +1,155 @@
+[gd_scene load_steps=13 format=3 uid="uid://c8w8j126ipmxv"]
+
+[ext_resource type="Script" uid="uid://dbo80qcqwpob7" path="res://Scripts/PlayerVersion/main.gd" id="1_xvubo"]
+[ext_resource type="Script" uid="uid://crnyfxmko6tic" path="res://Scripts/PlayerVersion/player.gd" id="2_ftv6u"]
+[ext_resource type="Script" uid="uid://m7fum0i73d6t" path="res://Scripts/PlayerVersion/ui.gd" id="3_cy6kp"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_rgh2o"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_pbw6q"]
+sky_material = SubResource("ProceduralSkyMaterial_rgh2o")
+
+[sub_resource type="Environment" id="Environment_v1gob"]
+background_mode = 2
+sky = SubResource("Sky_pbw6q")
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_jw32o"]
+size = Vector3(30, 1, 30)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_50glp"]
+size = Vector3(30, 1, 30)
+
+[sub_resource type="SphereMesh" id="SphereMesh_vy5pj"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bmxlf"]
+albedo_color = Color(3.872178, 3.872178, 3.872178, 1)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_4kpch"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_rgh2o"]
+radius = 1.0
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_xvubo")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_v1gob")
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("BoxMesh_jw32o")
+skeleton = NodePath("../..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("BoxShape3D_50glp")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.79800487, 0.60265106, 0, -0.60265106, 0.79800487, 0, 14.616465, 19.904043)
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("2_ftv6u")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Player"]
+mesh = SubResource("SphereMesh_vy5pj")
+surface_material_override/0 = SubResource("StandardMaterial3D_bmxlf")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+shape = SubResource("SphereShape3D_4kpch")
+
+[node name="Hitbox" type="Area3D" parent="Player"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player/Hitbox"]
+shape = SubResource("SphereShape3D_rgh2o")
+
+[node name="UI" type="CanvasLayer" parent="."]
+script = ExtResource("3_cy6kp")
+
+[node name="StartButton" type="Button" parent="UI"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -4.0
+offset_top = -4.0
+offset_right = 4.0
+offset_bottom = 4.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "BlaBlaBla"
+
+[node name="GameTimer" type="Label" parent="UI"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -20.0
+offset_right = 20.0
+offset_bottom = 23.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 100
+text = "30"
+
+[node name="Timer" type="Timer" parent="UI/GameTimer"]
+wait_time = 30.0
+one_shot = true
+
+[node name="Score" type="Label" parent="UI"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -85.5
+offset_top = -137.0
+offset_right = 85.5
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 100
+text = "0"
+horizontal_alignment = 1
+
+[node name="RewardVis" type="Node" parent="UI"]
+
+[node name="Total" type="Label" parent="UI/RewardVis"]
+offset_left = 4.0
+offset_top = 259.0
+offset_right = 212.0
+offset_bottom = 328.0
+theme_override_font_sizes/font_size = 60
+text = "Total"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Reward" type="Label" parent="UI/RewardVis"]
+offset_left = 4.0
+offset_top = 349.0
+offset_right = 253.0
+offset_bottom = 432.0
+theme_override_font_sizes/font_size = 40
+text = "+0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Punishment" type="Label" parent="UI/RewardVis"]
+offset_left = 4.0
+offset_top = 404.0
+offset_right = 253.0
+offset_bottom = 487.0
+theme_override_font_sizes/font_size = 40
+text = "-0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stuff" type="Node3D" parent="."]
+
+[node name="Goals" type="Node3D" parent="Stuff"]
+
+[connection signal="area_entered" from="Player/Hitbox" to="Player" method="_on_hitbox_area_entered"]
+[connection signal="button_up" from="UI/StartButton" to="UI" method="_on_start_button_button_up"]
+[connection signal="timeout" from="UI/GameTimer/Timer" to="UI" method="_on_game_over"]
