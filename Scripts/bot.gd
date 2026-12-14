@@ -27,30 +27,52 @@ var HLamt := 6
 var outAMT := 3
 
 var inputs : Array[float] = [] # 5 inps
-var hidden_layers = [] # 6 HLs
-var outputs = [] # 3 outs
+var inputs_W : Array[Array] = []
 
+var hidden_layers = [] # 6 HLs
+var hidden_layers_B = []
+var hidden_layers_W = []
+
+var outputs = [] # 3 outs
+var outputs_B = []
 
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	#SETUPPPPP NN!!!! 
-	#print(randf())
-	inputs.resize(5)
-	hidden_layers.append([])
+	inputs.resize(inpAmt)
+	hidden_layers.resize(HLamt)
+	outputs.resize(outAMT)
+	
+	#Inp Weights
+	for i in HLamt: 
+		inputs_W.append([])
+		for j in inpAmt:
+			inputs_W[i].append(randf())
+	
+	#HL Bias
 	for i in HLamt:
-		for j in inputs:
-			hidden_layers[i][j].append(randf())
-
-	outputs.append([])
+		hidden_layers_B.append(randf())
+	
+	#HL Weights
+	for i in outAMT: 
+		hidden_layers_W.append([])
+		for j in HLamt:
+			hidden_layers_W[i].append(randf())
+	
+	#Out Bias
+	
 	for i in outAMT:
-		for j in inputs:
-			outputs[i][j].append(randf())
+		outputs_B.append(randf())
 	
 
 	print("inp: " + str(inputs))
+	#print("inp_W: " + str(inputs_W))
 	print("hl: " + str(hidden_layers))
+	print("hlB: " + str(hidden_layers_B))
+	print("hlW: " + str(hidden_layers_W))
 	print("out: " + str(outputs))
+	print("outB: " + str(outputs_B))
 	
 
 func flatten(v : Vector3) -> Vector3:
@@ -142,14 +164,15 @@ func updateInputs() -> void: #Pos X, Pos Z, Speed, toGoalVector X, toGoalVector 
 	inputs[3] = dir.x / 43.0
 	inputs[4] = dir.z / 43.0
 
-func useBrain(weights : float) -> float:
+#func useBrain(weights : float) -> float:
+	#Calculate HL
 	
 
 
-func linearMath(array : Array[float], weights : float, b : float) -> float:
+func linearMath(array : Array[float], weights : Array[float], b : float) -> float:
 	
 	var y : float = 0
 	
 	for i in array.size():
 		y += array[i] * weights[i]
-	return(tanh(y))
+	return(tanh(y + b))
