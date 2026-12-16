@@ -1,6 +1,6 @@
 extends Node3D
 
-const GameTime = 10
+const GameTime = 2
 const botCount = 1
 var gameStarted = false
 var Score = 0
@@ -22,6 +22,7 @@ var goalPos : Vector3 = Vector3.INF
 
 @onready var game_timer: Timer = $Stuff/Timers/GameTimer
 
+var firstStart = false
 
 var highestScore = -1
 
@@ -77,11 +78,31 @@ func Start():
 	for b : CharacterBody3D in botArray:
 		b.activate()
 	game_timer.start(GameTime)
-	
 
+func reStart():
+	
+	clearBots()
+	spawnBotAmt(botCount)
+	clearSpawns()
+	Start()
 
 func _on_game_timer_timeout() -> void:
 	for b : CharacterBody3D in botArray:
 		b.deactivate()
 	gameStarted = false
 	$UI/GameTimer.text = "Game Over"
+	$UI.start_button.show()
+
+func clearSpawns():
+	goalArray.clear()
+	Score = 0
+	highestScore = -1
+	
+	for i in goals.get_children():
+		i.queue_free()
+	
+func clearBots():
+	
+	for i in bots.get_children():
+		i.queue_free()
+	botArray.clear()

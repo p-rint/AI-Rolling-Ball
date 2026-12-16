@@ -13,6 +13,7 @@ extends CanvasLayer
 @onready var reward_R: Label = $RewardVis/Reward
 @onready var punishment_R: Label = $RewardVis/Punishment
 
+var firstStart = false
 
 
 # Called when the node enters the scene tree for the first time.
@@ -31,7 +32,11 @@ func _process(delta: float) -> void:
 	
 
 func _on_start_button_button_up() -> void:
-	Main.Start()
+	if !Main.firstStart:
+		Main.Start()
+		Main.firstStart = true
+	else:
+		Main.reStart()
 	start_button.hide()
 
 
