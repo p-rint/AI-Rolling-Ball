@@ -1,7 +1,7 @@
 extends Node3D
 
-const GameTime = 2
-const botCount = 10
+const GameTime = 10
+var botCount := 30
 var gameStarted = false
 var Score = 0
 var botArray = []
@@ -29,21 +29,25 @@ var highestScore = -1
 var sortedBots = []
 var top5 = []
 
+var amtAlive = 0
 var gen = 0
+
+var learningRate = .0003
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	Engine.time_scale = 8
-	spawnBotAmt(botCount)
+	Engine.time_scale = 1
+	
 	pass # Replace with function body.
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	pass
-	if Input.is_action_just_pressed("Test"):
-		sortBots()
-		#print(sortBots())
+	
+	Engine.physics_ticks_per_second = 60 * Engine.time_scale
+	if gameStarted and amtAlive <= 0:
+		endGame()
 
 
 #func AddScore():
@@ -80,7 +84,11 @@ func spawnBotAmt(amt : int):
 		spawnBot()
 
 func Start():
+	if botCount <= 0:
+		botCount = 1
+	spawnBotAmt(botCount)
 	spawnGoal(0)
+	amtAlive = botCount
 	gameStarted = true
 	for b : CharacterBody3D in botArray:
 		b.activate()
@@ -98,12 +106,17 @@ func reStart():
 	Start()
 
 func _on_game_timer_timeout() -> void:
+	endGame()
+
+func endGame():
+	game_timer.stop()
 	for b : CharacterBody3D in botArray:
 		b.deactivate()
 	gameStarted = false
 	sortBots()
-	$UI/GameTimer.text = "Game Over"
-	$UI.start_button.show()
+	$UI/GameTimer.text = "Done!!!"
+	#await get_tree().create_timer(1).timeout
+	#$UI.start_button.show()
 	reStart()
 
 func clearSpawns():
@@ -123,7 +136,7 @@ func clearBots():
 func resetBots():
 	
 	for i in bots.get_children():
-		i.reset(.1)
+		i.reset(learningRate)
 		i.position = Vector3(0,1,0)
 	#botArray.clear()
 
@@ -153,7 +166,7 @@ func sortBots():
 	return topBots
 	
 func getTop5():
-	for i in min(sortedBots.size(), 5):
+	for i in min(sortedBots.size(), 3):
 		top5.append(sortedBots[i])
-	print()
-	print(top5)
+	#print()
+	#print(top5)

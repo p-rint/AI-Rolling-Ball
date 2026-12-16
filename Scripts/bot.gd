@@ -23,7 +23,7 @@ var total := 0
 var score := 0
 
 var inpAmt := 5
-var HLamt := 6
+var HLamt := 2
 var outAMT := 3
 
 var inputs : Array[float] = [] # 5 inps
@@ -36,6 +36,7 @@ var hidden_layers_W = []
 var outputs = [] # 3 outs
 var outputs_B = []
 
+var alive = true
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -53,7 +54,8 @@ func _ready() -> void:
 	
 	#HL Bias
 	for i in HLamt:
-		hidden_layers_B.append(randf())
+		#hidden_layers_B.append(randf())
+		hidden_layers_B.append(0.01)
 	
 	#HL Weights
 	for i in outAMT: 
@@ -64,16 +66,17 @@ func _ready() -> void:
 	#Out Bias
 	
 	for i in outAMT:
-		outputs_B.append(randf())
+		#outputs_B.append(randf())
+		outputs_B.append(0.01)
 	
 	
-	print("inp: " + str(inputs))
-	#print("inp_W: " + str(inputs_W))
-	print("hl: " + str(hidden_layers))
-	print("hlB: " + str(hidden_layers_B))
-	print("hlW: " + str(hidden_layers_W))
-	print("out: " + str(outputs))
-	print("outB: " + str(outputs_B))
+	#print("inp: " + str(inputs))
+	##print("inp_W: " + str(inputs_W))
+	#print("hl: " + str(hidden_layers))
+	#print("hlB: " + str(hidden_layers_B))
+	#print("hlW: " + str(hidden_layers_W))
+	#print("out: " + str(outputs))
+	#print("outB: " + str(outputs_B))
 
 
 func reset( m : float): #M for mutation!!!
@@ -133,7 +136,7 @@ func _process(delta: float) -> void:
 		if Main.goalArray.size() > 0:
 			if Main.goalArray[score] != null:
 				dir = (Main.goalArray[score].position - position).normalized()
-			
+				#toGoal = (Main.goalArray[score].position - position)
 		
 		if not is_on_floor():
 			velocity += get_gravity() * delta
@@ -156,16 +159,34 @@ func _process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, direction.z * 10, delta * SPEED)
 		
 		
-		var dot = dir.dot(direction.normalized())
+		var dot = dir.dot(flatten(velocity).normalized())
 		
-		if dot > 0:
+		if dot > .3 and velocity.length() >= 5:
+			award(70) 
+		elif dot > 0:
 			#award(dot * 4)
-			award((dot * 4) + velocity.length()) # dot + Speed 
+			#award((dot * 2) + velocity.length()/2) # dot + Speed 
 			#print((dot * 4) + velocity.length())
-		elif dot < 0:
-			award((dot * 8) - velocity.length()/2) #dot is negative, so it's negative
+			award(-10)
 			pass
+		elif dot < 0 or velocity.length() < 5:
+			award((-60)) #dot is negative, so it's negative
+			
+			pass
+		if velocity.length() < 3:
+			award(-400)
+			print("a")
+		
+		if abs(position.x) > 13 or abs(position.z) > 13:
+			award(-800) 
+		
+		
+		if position.y <= -4:
+			alive = false
+			Main.amtAlive -= 1
+			award(-2000)
 		move_and_slide()
+		
 
 func activate():
 	active = true
@@ -181,7 +202,7 @@ func _on_hitbox_area_entered(area: Area3D) -> void:
 		AddScore()
 		#area.queue_free()
 		area.hit()
-		award(1000)
+		award(20000)
 
 
 
@@ -204,22 +225,24 @@ func AddScore():
 
 
 func updateInputs() -> void: #Pos X, Pos Z, Speed, toGoalVector X, toGoalVector Z
-	inputs[0] = (position.x) #/ 18 #if needed above 0, add 25 to pos
-	inputs[1] = (position.z) #/ 18 #if needed above 0, add 25 to pos
-	inputs[2] = velocity.length() #/ 10.0
-	inputs[3] = dir.x #/ 43.0
-	inputs[4] = dir.z #/ 43.0
-
+	inputs[0] = (position.x) / 25 #if needed above 0, add 25 to pos
+	inputs[1] = (position.z) / 25 #if needed above 0, add 25 to pos
+	inputs[2] = velocity.length() / 10.0
+	inputs[3] = dir.x
+	inputs[4] = dir.z
+	
+	
 func useBrain() -> void:
 	#Calculate HL
 	for i in HLamt:
 		
-		hidden_layers[i] = linearMath(inputs, inputs_W[i], hidden_layers_B[i])
+		hidden_layers[i] = tanh( linearMath(inputs, inputs_W[i], hidden_layers_B[i]))
 	
 	for i in outAMT:
-		outputs[i] = linearMath(hidden_layers, hidden_layers_W[i], outputs_B[i])
+		outputs[i] = tanh(linearMath(hidden_layers, hidden_layers_W[i], outputs_B[i]))
 	
-	
+	#print()
+	#print(outputs)
 
 
 func linearMath(inputtedArray : Array, weights : Array, b : float) -> float:
@@ -231,4 +254,4 @@ func linearMath(inputtedArray : Array, weights : Array, b : float) -> float:
 	#print(max(0, y))
 	#print(max(0, y + b))
 	#print()
-	return(tanh(y + b))
+	return(y + b)

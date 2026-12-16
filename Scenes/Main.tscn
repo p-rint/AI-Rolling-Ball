@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://yt668srkp1t3"]
+[gd_scene load_steps=9 format=3 uid="uid://yt668srkp1t3"]
 
 [ext_resource type="Script" uid="uid://du88i7ll0v4mx" path="res://Scripts/mainAI.gd" id="1_idj7w"]
 [ext_resource type="Script" uid="uid://m7fum0i73d6t" path="res://Scripts/PlayerVersion/ui.gd" id="4_rgh2o"]
@@ -17,10 +17,13 @@ tonemap_mode = 2
 glow_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_jw32o"]
-size = Vector3(30, 1, 30)
+size = Vector3(50, 1, 50)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_50glp"]
-size = Vector3(30, 1, 30)
+size = Vector3(50, 1, 50)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_idj7w"]
+size = Vector3(50, 24, 2)
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_idj7w")
@@ -37,6 +40,22 @@ skeleton = NodePath("../..")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
 shape = SubResource("BoxShape3D_50glp")
 
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.5, -24)
+shape = SubResource("BoxShape3D_idj7w")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.5, 24)
+shape = SubResource("BoxShape3D_idj7w")
+
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="Floor"]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 24, 11.5, 0)
+shape = SubResource("BoxShape3D_idj7w")
+
+[node name="CollisionShape3D5" type="CollisionShape3D" parent="Floor"]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -25, 11.5, 0)
+shape = SubResource("BoxShape3D_idj7w")
+
 [node name="Camera3D" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.79800487, 0.60265106, 0, -0.60265106, 0.79800487, 0, 14.616465, 19.904043)
 
@@ -51,13 +70,96 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -4.0
-offset_top = -4.0
-offset_right = 4.0
-offset_bottom = 4.0
+offset_left = -99.0
+offset_top = 127.0
+offset_right = 98.27417
+offset_bottom = 202.5
 grow_horizontal = 2
 grow_vertical = 2
-text = "BlaBlaBla"
+theme_override_font_sizes/font_size = 32
+text = "Start!!
+"
+
+[node name="BotCount" type="LineEdit" parent="UI/StartButton"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -296.0
+offset_top = -199.75
+offset_right = -162.0
+offset_bottom = -163.75
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 20
+placeholder_text = "Bot Count"
+alignment = 1
+
+[node name="Label2" type="Label" parent="UI/StartButton/BotCount"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -50.0
+offset_bottom = -37.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+text = "Bot Count
+1-100"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="LearningRate" type="LineEdit" parent="UI/StartButton"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 146.0
+offset_top = -196.75
+offset_right = 312.0
+offset_bottom = -160.75
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 20
+text = ".0001"
+placeholder_text = "Learning Rate"
+alignment = 1
+
+[node name="Label" type="Label" parent="UI/StartButton/LearningRate"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -64.0
+offset_bottom = -33.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+text = "Learning Rate (.0001-.01)"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Restart" type="Button" parent="UI"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -197.27417
+offset_top = -75.5
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 32
+text = "Restart!!"
 
 [node name="GameTimer" type="Label" parent="UI"]
 anchors_preset = 5
@@ -67,6 +169,8 @@ offset_left = -20.0
 offset_right = 20.0
 offset_bottom = 23.0
 grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 100
 text = "30"
 
@@ -75,6 +179,7 @@ wait_time = 30.0
 one_shot = true
 
 [node name="Score" type="Label" parent="UI"]
+visible = false
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
@@ -97,8 +202,23 @@ offset_top = -68.5
 offset_right = 171.0
 offset_bottom = 68.5
 grow_vertical = 2
+theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 100
 text = "0"
+horizontal_alignment = 1
+
+[node name="BotCount2" type="Label" parent="UI"]
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 41.0
+offset_top = 43.0
+offset_right = 212.0
+offset_bottom = 180.0
+grow_vertical = 2
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 20
+text = "Bots"
 horizontal_alignment = 1
 
 [node name="Generation" type="Label" parent="UI"]
@@ -109,6 +229,7 @@ offset_top = -163.0
 offset_right = 171.0
 offset_bottom = -74.0
 grow_vertical = 2
+theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 40
 text = "Gen 1"
 horizontal_alignment = 1
@@ -148,6 +269,13 @@ text = "-0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="LineEdit" type="LineEdit" parent="UI"]
+offset_top = -1.0
+offset_right = 378.0
+offset_bottom = 98.0
+theme_override_font_sizes/font_size = 66
+placeholder_text = "TimeScale!!"
+
 [node name="Stuff" type="Node3D" parent="."]
 
 [node name="Goals" type="Node3D" parent="Stuff"]
@@ -158,5 +286,7 @@ vertical_alignment = 1
 one_shot = true
 
 [connection signal="button_up" from="UI/StartButton" to="UI" method="_on_start_button_button_up"]
+[connection signal="button_up" from="UI/Restart" to="UI" method="_on_restart_button_up"]
 [connection signal="timeout" from="UI/GameTimer/Timer" to="UI" method="_on_game_over"]
+[connection signal="text_submitted" from="UI/LineEdit" to="UI" method="_on_line_edit_text_submitted"]
 [connection signal="timeout" from="Stuff/Timers/GameTimer" to="." method="_on_game_timer_timeout"]

@@ -35,6 +35,9 @@ func _process(delta: float) -> void:
 
 func _on_start_button_button_up() -> void:
 	if !Main.firstStart:
+		Main.botCount = int($StartButton/BotCount.text)
+		Main.learningRate = int($StartButton/LearningRate.text)
+		
 		Main.Start()
 		Main.firstStart = true
 	else:
@@ -53,3 +56,12 @@ func _on_game_over() -> void:
 	#reward_R.text = "+" + str(player.reward)
 	#punishment_R.text = "-" + str(player.punishment)
 	
+
+
+func _on_line_edit_text_submitted(new_text: String) -> void:
+	if float(new_text):
+		Engine.time_scale = float(new_text)
+
+
+func _on_restart_button_up() -> void:
+	get_tree().change_scene_to_file("res://Scenes/Main.tscn")
