@@ -1,7 +1,7 @@
 extends Node3D
 
 const GameTime = 2
-const botCount = 1
+const botCount = 10
 var gameStarted = false
 var Score = 0
 var botArray = []
@@ -26,9 +26,14 @@ var firstStart = false
 
 var highestScore = -1
 
+var sortedBots = []
+var top5 = []
+
+var gen = 0
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	Engine.time_scale = 8
 	spawnBotAmt(botCount)
 	pass # Replace with function body.
 
@@ -36,6 +41,9 @@ func _ready() -> void:
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	pass
+	if Input.is_action_just_pressed("Test"):
+		sortBots()
+		#print(sortBots())
 
 
 #func AddScore():
@@ -72,17 +80,20 @@ func spawnBotAmt(amt : int):
 		spawnBot()
 
 func Start():
-	
 	spawnGoal(0)
 	gameStarted = true
 	for b : CharacterBody3D in botArray:
 		b.activate()
 	game_timer.start(GameTime)
+	
+	gen += 1
+	UI.generation.text = "Gen " + str(gen)
 
 func reStart():
 	
-	clearBots()
-	spawnBotAmt(botCount)
+	#clearBots()
+	#spawnBotAmt(botCount)
+	resetBots()
 	clearSpawns()
 	Start()
 
@@ -90,8 +101,10 @@ func _on_game_timer_timeout() -> void:
 	for b : CharacterBody3D in botArray:
 		b.deactivate()
 	gameStarted = false
+	sortBots()
 	$UI/GameTimer.text = "Game Over"
 	$UI.start_button.show()
+	reStart()
 
 func clearSpawns():
 	goalArray.clear()
@@ -106,3 +119,41 @@ func clearBots():
 	for i in bots.get_children():
 		i.queue_free()
 	botArray.clear()
+
+func resetBots():
+	
+	for i in bots.get_children():
+		i.reset(.1)
+		i.position = Vector3(0,1,0)
+	#botArray.clear()
+
+
+
+func sortBots():
+	var arr = botArray
+	var topScores = []
+	var topBots = []
+	
+	for i in arr.size():
+		var foundPlace = false
+		for j in topScores.size():
+			if arr[i].total > topScores[j]:
+				topScores.insert(j, arr[i].total)
+				topBots.insert(j, arr[i])
+				
+				foundPlace = true
+				break
+		if not foundPlace:
+			topScores.append(arr[i].total)
+			topBots.append(arr[i])
+	sortedBots = topBots
+	#print(topBots)
+	#print(topScores)
+	getTop5()
+	return topBots
+	
+func getTop5():
+	for i in min(sortedBots.size(), 5):
+		top5.append(sortedBots[i])
+	print()
+	print(top5)

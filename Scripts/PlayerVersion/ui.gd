@@ -13,6 +13,8 @@ extends CanvasLayer
 @onready var reward_R: Label = $RewardVis/Reward
 @onready var punishment_R: Label = $RewardVis/Punishment
 
+@onready var generation: Label = $Generation
+
 var firstStart = false
 
 

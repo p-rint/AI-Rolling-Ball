@@ -48,6 +48,7 @@ func _ready() -> void:
 	for i in HLamt: 
 		inputs_W.append([])
 		for j in inpAmt:
+			
 			inputs_W[i].append(randf())
 	
 	#HL Bias
@@ -73,7 +74,44 @@ func _ready() -> void:
 	print("hlW: " + str(hidden_layers_W))
 	print("out: " + str(outputs))
 	print("outB: " + str(outputs_B))
+
+
+func reset( m : float): #M for mutation!!!
+	reward = 0
+	punishment = 0
+	total = 0
+	score = 0
 	
+	var randomBot
+	
+	#Inp Weights
+	for i in HLamt: 
+		inputs_W.append([])
+		for j in inpAmt:
+			randomBot = Main.top5.pick_random()
+			var sign = -1 if randf() < .5 else 1
+			inputs_W[i][j] = randomBot.inputs_W[i][j] + (m * sign) 
+	
+	#HL Bias
+	for i in HLamt:
+		randomBot = Main.top5.pick_random()
+		var sign = -1 if randf() < .5 else 1
+		hidden_layers_B[i] = randomBot.hidden_layers_B[i] + (m * sign)
+	
+	#HL Weights
+	for i in outAMT: 
+		for j in HLamt:
+			randomBot = Main.top5.pick_random()
+			var sign = -1 if randf() < .5 else 1
+			hidden_layers_W[i][j] = randomBot.hidden_layers_W[i][j] + (m * sign)
+	
+	#Out Bias
+	for i in outAMT:
+		randomBot = Main.top5.pick_random()
+		var sign = -1 if randf() < .5 else 1
+		outputs_B[i] = randomBot.outputs_B[i] + (m * sign)
+
+
 
 func flatten(v : Vector3) -> Vector3:
 	v.y = 0
@@ -103,9 +141,9 @@ func _process(delta: float) -> void:
 		var input_dir := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 		var move_SPEED = 0
 		
-		#input_dir.x = outputs[0]
-		#input_dir.y = outputs[1]
-		#move_SPEED = (outputs[2] + 1) * 5
+		input_dir.x = outputs[0]
+		input_dir.y = outputs[1]
+		move_SPEED = (outputs[2] + 1) * 5
 		
 		direction = (Vector3(input_dir.x, 0, input_dir.y)).normalized()
 		
@@ -156,7 +194,7 @@ func award(amt : int):
 		T_punishment.text = str(punishment)
 		
 	total += amt
-	T_total_reward.text = str(amt)
+	T_total_reward.text = str(total)
 
 func AddScore():
 	score += 1
@@ -190,7 +228,7 @@ func linearMath(inputtedArray : Array, weights : Array, b : float) -> float:
 	
 	for i in inputtedArray.size():
 		y += inputtedArray[i] * weights[i]
-	print(max(0, y))
-	print(max(0, y + b))
-	print()
+	#print(max(0, y))
+	#print(max(0, y + b))
+	#print()
 	return(tanh(y + b))

@@ -101,6 +101,18 @@ theme_override_font_sizes/font_size = 100
 text = "0"
 horizontal_alignment = 1
 
+[node name="Generation" type="Label" parent="UI"]
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -163.0
+offset_right = 171.0
+offset_bottom = -74.0
+grow_vertical = 2
+theme_override_font_sizes/font_size = 40
+text = "Gen 1"
+horizontal_alignment = 1
+
 [node name="RewardVis" type="Node" parent="UI"]
 
 [node name="Total" type="Label" parent="UI/RewardVis"]
